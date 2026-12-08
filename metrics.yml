@@ -1,0 +1,16 @@
+# Metric definitions for the finance data product. One definition per metric, used by
+# the gold tables, the dashboard and the Genie space instructions.
+metrics:
+  gross_revenue_eur: {definition: "List price of the box, converted to EUR with the weekly rate of the delivery week", table: fct_order_profitability}
+  discount_eur:      {definition: "Voucher and promotion value given on the box, in EUR", table: fct_order_profitability}
+  refund_eur:        {definition: "Money returned to the customer for the box (partial or full), in EUR", table: fct_order_profitability}
+  net_revenue_eur:   {definition: "gross_revenue_eur - discount_eur - refund_eur. The revenue figure that must tie to the ledger", table: fct_order_profitability}
+  ingredient_cost_eur: {definition: "Meals in the box x ingredient cost per meal for the box type and week", table: fct_order_profitability}
+  fulfilment_cost_eur: {definition: "Pick, pack and delivery cost per box for the market and week", table: fct_order_profitability}
+  cm1_eur:           {definition: "net_revenue_eur - ingredient_cost_eur", table: mart_market_week_pnl}
+  cm2_eur:           {definition: "cm1_eur - fulfilment_cost_eur", table: mart_market_week_pnl}
+  cm2_margin:        {definition: "cm2_eur / net_revenue_eur. Only reported for weeks with complete cost data", table: mart_market_week_pnl}
+rules:
+  fx: "GBP is converted with the weekly rate of the delivery week, never a month-end rate"
+  reconciliation_tolerance: "Monthly net revenue per market must be within 0.1% of the ledger"
+  incomplete_cost: "A week with a missing cost file is flagged (has_missing_cost) and left out of margin reporting until the file arrives"
